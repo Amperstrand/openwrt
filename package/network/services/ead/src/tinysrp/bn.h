@@ -79,13 +79,13 @@ extern "C" {
 #if defined(SIZEOF_LONG_LONG) && SIZEOF_LONG_LONG == 8
 # if SIZEOF_LONG == 4
    /* 32-bit long with a 64-bit long long (mips, arm32, ...): use the
-    * 64-bit-word BN path. THIRTY_TWO_BIT's word math is broken here:
-    * fixed-input BN-ops tests on mipsel hardware show BigIntegerAdd
-    * returning wrong bytes and BN_mod_exp returning zero/hanging,
-    * which ead surfaces as a silent SRP "Authentication failed"
-    * (B length 0, u = SHA1("")). 64-bit words (unsigned long long)
-    * through the portable #else bn_asm are byte-for-byte correct on
-    * both 32- and 64-bit targets.
+    * 64-bit-word BN path. Defence in depth, not a 32-bit fix: the BN
+    * failures first blamed on THIRTY_TWO_BIT were traced (2026-12, on
+    * mipsel hardware) to a stale host-generated config.h left inside
+    * the tinysrp tree, shadowing the build's own. With a correct one
+    * the 32-bit path passes the same checks, as does this one (64-bit
+    * words through the portable #else bn_asm are byte-for-byte correct
+    * on both 32- and 64-bit targets).
     */
 #  define SIXTY_FOUR_BIT
 # else
