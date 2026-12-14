@@ -1,0 +1,275 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+
+/*
+ * Zyxel NR7102 - work in progress
+ *
+ * OpenWrt has not been booted on this board yet. The description below
+ * is derived from the stock firmware and has not been verified on a
+ * running system.
+ *
+ * The bootloader has no network recovery below userspace: a kernel
+ * that does not reach userspace leaves the board in need of a serial
+ * console. Do not flash this without a serial console attached and a
+ * recovery plan.
+ *
+ * The board is built around an EcoNet EN7565. The stock firmware
+ * identifies the SoC as an EN7580, so the EN7580 bindings are used
+ * here; differences between the two, if any, are not known.
+ */
+
+/dts-v1/;
+
+#include "en7580.dtsi"
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/leds/common.h>
+
+/ {
+	compatible = "zyxel,nr7102", "econet,en7580";
+	model = "Zyxel NR7102";
+
+	aliases {
+		led-boot = &led_power_green;
+		led-failsafe = &led_power_green;
+		led-running = &led_power_green;
+		led-upgrade = &led_power_green;
+
+		label-mac-device = &gdm3;
+	};
+
+	chosen {
+		bootargs = "console=ttyS0,115200";
+	};
+
+	memory@0 {
+		device_type = "memory";
+
+		/*
+		 * 416 MiB for now. The stock firmware reports 417 MiB as
+		 * usable, so the fitted memory is larger than this.
+		 */
+		reg = <0x00000000 0x1a000000>;
+	};
+
+	/*
+	 * Key and LED polarity is taken from the vendor configuration and
+	 * has not been verified with OpenWrt on this board yet.
+	 */
+	keys {
+		compatible = "gpio-keys";
+
+		key-reset {
+			label = "reset";
+			gpios = <&pinctrl 0 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_RESTART>;
+			debounce-interval = <60>;
+		};
+
+		key-wlan {
+			label = "wlan";
+			gpios = <&pinctrl 30 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_WLAN>;
+			debounce-interval = <60>;
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led_power_green: led-power-green {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_POWER;
+			gpios = <&pinctrl 11 GPIO_ACTIVE_LOW>;
+		};
+
+		led-power-amber {
+			color = <LED_COLOR_ID_AMBER>;
+			function = LED_FUNCTION_POWER;
+			gpios = <&pinctrl 16 GPIO_ACTIVE_LOW>;
+		};
+
+		/* Doubles as the Wi-Fi activity LED in the stock firmware. */
+		led-power-red {
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_POWER;
+			gpios = <&pinctrl 17 GPIO_ACTIVE_LOW>;
+		};
+
+		led-lte-green {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_MOBILE;
+			gpios = <&pinctrl 18 GPIO_ACTIVE_LOW>;
+		};
+
+		led-lte-amber {
+			color = <LED_COLOR_ID_AMBER>;
+			function = LED_FUNCTION_MOBILE;
+			gpios = <&pinctrl 19 GPIO_ACTIVE_LOW>;
+		};
+
+		led-lte-red {
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_MOBILE;
+			gpios = <&pinctrl 20 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+&spi0 {
+	status = "okay";
+
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <50000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		/*
+		 * Partition layout of the stock firmware: 128 KiB erase
+		 * blocks, 658 blocks (82 MiB) in partitions. "Kernel" and
+		 * "Kernel2" are the two firmware slots; the kernel and rootfs
+		 * sub-ranges of a slot are derived from the image header and
+		 * are not modelled as partitions.
+		 *
+		 * The stock bootloader and kernel remap bad blocks through a
+		 * bad-block table kept in a reserve area of the flash. That
+		 * table has not been examined for this board and no
+		 * remapping is configured here: flash is accessed by
+		 * physical block address, which differs from what the
+		 * stock firmware uses wherever it has mapped or skipped
+		 * a block.
+		 */
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "bootloader";
+				reg = <0x0000000 0x080000>;
+				read-only;
+			};
+
+			partition@80000 {
+				label = "Config";
+				reg = <0x0080000 0x080000>;
+			};
+
+			partition@100000 {
+				label = "Factory";
+				reg = <0x0100000 0x040000>;
+				read-only;
+
+				nvmem-layout {
+					compatible = "fixed-layout";
+					#address-cells = <1>;
+					#size-cells = <1>;
+
+					/*
+					 * MAC address of the Ethernet port.
+					 * The Wi-Fi radio uses the next address.
+					 */
+					macaddr_factory_fe6e: mac-address@fe6e {
+						compatible = "mac-base";
+						reg = <0xfe6e 0x6>;
+						#nvmem-cell-cells = <1>;
+					};
+				};
+			};
+
+			partition@140000 {
+				label = "Kernel";
+				reg = <0x0140000 0x1e00000>;
+			};
+
+			partition@1f40000 {
+				label = "Kernel2";
+				reg = <0x1f40000 0x1e00000>;
+			};
+
+			partition@3d40000 {
+				label = "wwan";
+				reg = <0x3d40000 0x100000>;
+			};
+
+			partition@3e40000 {
+				label = "data";
+				reg = <0x3e40000 0x1000000>;
+			};
+
+			partition@4e40000 {
+				label = "rom-d";
+				reg = <0x4e40000 0x100000>;
+				read-only;
+			};
+
+			partition@4f40000 {
+				label = "reserve";
+				reg = <0x4f40000 0x080000>;
+			};
+
+			partition@4fc0000 {
+				label = "romfile";
+				reg = <0x4fc0000 0x040000>;
+				read-only;
+			};
+
+			/* Also holds the bootloader's image-selection flag. */
+			partition@5000000 {
+				label = "reservearea";
+				reg = <0x5000000 0x240000>;
+			};
+		};
+	};
+};
+
+/* USB host ports; the LTE modem is a Quectel RG502Q-EU on USB. */
+&usb0 {
+	status = "okay";
+};
+
+&usb1 {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&xsi_pcs {
+	status = "okay";
+};
+
+/*
+ * Single 2.5GbE port on the HSGMII SERDES lane. Whether a discrete PHY
+ * sits between the SERDES and the jack has not been determined yet, so
+ * the port uses a fixed 2.5G link for now.
+ */
+&gdm3 {
+	status = "okay";
+
+	openwrt,netdev-name = "lan";
+	phy-mode = "2500base-x";
+	nvmem-cells = <&macaddr_factory_fe6e 0>;
+	nvmem-cell-names = "mac-address";
+
+	fixed-link {
+		speed = <2500>;
+		full-duplex;
+		pause;
+	};
+};
+
+/*
+ * MediaTek MT7603E on PCIe. The radio node is still missing: the
+ * location of its EEPROM data in the Factory partition is unknown.
+ */
+&pcie0 {
+	status = "okay";
+};
+
+&pcie1 {
+	status = "okay";
+};

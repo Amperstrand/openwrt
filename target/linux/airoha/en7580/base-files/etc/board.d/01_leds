@@ -16,6 +16,9 @@ case "$board" in
     ucidef_set_led_netdev "lan1-act" "lan1-act" "mt7530-0:0b:amber:activity" "lan1" "link tx rx"
     ucidef_set_led_netdev "lan2-act" "lan2-act" "mt7530-0:00:amber:activity" "lan2" "link tx rx"
     ;;
+  zyxel,nr7102)
+    # LEDs are described in the device tree.
+    ;;
   *)
     ucidef_set_led_netdev "lan1" "lan1" "mt7530-0:09:green:lan" "lan1" "link tx rx"
     ucidef_set_led_netdev "lan2" "lan2" "mt7530-0:0a:green:lan" "lan2" "link tx rx"
