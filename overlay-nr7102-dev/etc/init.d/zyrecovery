@@ -1,0 +1,64 @@
+#!/bin/sh /etc/rc.common
+# NR7102 development helper: start the vendor user-space helper that the
+# maintainer placed in the overlay (usr/sbin/zyMultiboot), and keep
+# starting it for a while because it exits when it is idle.
+#
+# It is started only on an image whose "Kernel" partition is writable.
+# With every partition marked read-only in the device tree, this script
+# does nothing. The helper expects a "Kernel" entry in /proc/mtd, mtd
+# character devices in /dev, /sbin/mtd and its LED control helper next
+# to it. This script itself writes neither flash nor boot flags.
+#
+# The vendor programs are linked against their own C library. Its files
+# live in /usr/lib/nr7102-vendor (see README.md) and are passed to the
+# helper only, so that they never shadow a library of the image itself.
+
+START=25
+STOP=90
+
+# MTD_WRITEABLE is bit 0x800 of /sys/class/mtd/mtdN/flags
+kernel_writable() {
+	local d flags
+
+	for d in /sys/class/mtd/mtd*; do
+		[ "$(cat "$d/name" 2>/dev/null)" = "Kernel" ] || continue
+		flags=$(cat "$d/flags" 2>/dev/null)
+		[ -n "$flags" ] || return 1
+		[ $((flags & 0x800)) -ne 0 ]
+		return
+	done
+	return 1
+}
+
+start() {
+	if ! kernel_writable; then
+		logger -t zyrecovery "flash is locked, nothing to start"
+		return 0
+	fi
+	(
+	local n=0
+	while [ $n -lt 12 ]; do
+		if [ ! -d /tmp/multiboot ]; then
+			mkdir -p /tmp/multiboot
+			cp /usr/sbin/zyMultiboot /tmp/multiboot/
+			cp /sbin/mtd /tmp/multiboot/
+			cp /bin/zyledctl /tmp/multiboot/
+		fi
+		logger -t zyrecovery "starting the vendor helper (try $((n+1))/12)"
+		LD_LIBRARY_PATH=/usr/lib/nr7102-vendor \
+			/tmp/multiboot/zyMultiboot >/tmp/zyMultiboot.log 2>&1
+		n=$((n+1))
+		[ $n -lt 12 ] && sleep 10
+	done
+	) &
+	return 0
+}
+
+stop() {
+	local pid
+
+	for pid in $(pidof zyMultiboot); do
+		kill "$pid"
+	done
+	return 0
+}

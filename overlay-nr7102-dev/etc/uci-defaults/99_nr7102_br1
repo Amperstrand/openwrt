@@ -1,0 +1,15 @@
+# NR7102 development helper: rename the LAN bridge from br-lan to br1, the
+# interface name the vendor helper started by init.d/zyrecovery looks for.
+# uci-defaults run before the network starts, so every reference to the
+# bridge device is updated consistently.
+
+for i in $(seq 0 15); do
+	if [ "$(uci -q get network.@device[$i].name)" = "br-lan" ]; then
+		uci set network.@device[$i].name='br1'
+	fi
+done
+for s in $(uci -q show network 2>/dev/null | sed -n "s/^network\.\([^.]*\)\.device='br-lan'$/\1/p"); do
+	uci set network.$s.device='br1'
+done
+uci commit network
+exit 0

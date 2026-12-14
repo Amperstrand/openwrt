@@ -36,3 +36,8 @@ git-src
 .ccache
 .sccache
 .vscode*
+# NR7102 development overlay: the vendor files and the merged root stay
+# untracked, as does the "files" symlink that points at them (/files above).
+/overlay-*-bin/
+/overlay-*-root/
+**/OME/
