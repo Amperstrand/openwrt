@@ -155,6 +155,7 @@
 			partition@80000 {
 				label = "Config";
 				reg = <0x0080000 0x080000>;
+				read-only;
 			};
 
 			partition@100000 {
@@ -182,21 +183,25 @@
 			partition@140000 {
 				label = "Kernel";
 				reg = <0x0140000 0x1e00000>;
+				read-only;
 			};
 
 			partition@1f40000 {
 				label = "Kernel2";
 				reg = <0x1f40000 0x1e00000>;
+				read-only;
 			};
 
 			partition@3d40000 {
 				label = "wwan";
 				reg = <0x3d40000 0x100000>;
+				read-only;
 			};
 
 			partition@3e40000 {
 				label = "data";
 				reg = <0x3e40000 0x1000000>;
+				read-only;
 			};
 
 			partition@4e40000 {
@@ -208,6 +213,7 @@
 			partition@4f40000 {
 				label = "reserve";
 				reg = <0x4f40000 0x080000>;
+				read-only;
 			};
 
 			partition@4fc0000 {
@@ -232,6 +238,7 @@
 			partition@5000000 {
 				label = "reservearea";
 				reg = <0x5000000 0x240000>;
+				read-only;
 			};
 		};
 	};
