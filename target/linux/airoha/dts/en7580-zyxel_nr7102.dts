@@ -216,7 +216,19 @@
 				read-only;
 			};
 
-			/* Also holds the bootloader's image-selection flag. */
+			/*
+			 * Also holds the bootloader's image-selection flag.
+			 *
+			 * The offset above is a fixed view, not the live placement: the
+			 * vendor bootloader builds its partition table with reservearea
+			 * last on the chip, at 7/8 of the chip size minus the 0x240000
+			 * size above, and the stock kernel's own command-line parser
+			 * derives the same placement; the flag byte lives at
+			 * reservearea + 0x200000. The absolute position therefore depends
+			 * on the NAND chip size, which is not established for this board
+			 * yet, so it stays unresolved here and the offset above must not
+			 * be read as the live layout or aimed at by a write.
+			 */
 			partition@5000000 {
 				label = "reservearea";
 				reg = <0x5000000 0x240000>;
