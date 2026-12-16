@@ -181,6 +181,16 @@
 						reg = <0xfe6e 0x6>;
 						#nvmem-cell-cells = <1>;
 					};
+
+					/*
+					 * EEPROM of the Wi-Fi radio: the first 1 KiB of
+					 * the partition, which the stock firmware copies
+					 * to /lib/firmware/e2p before loading its radio
+					 * driver.
+					 */
+					e2p_factory_0: e2p@0 {
+						reg = <0x0 0x400>;
+					};
 				};
 			};
 
@@ -322,8 +332,8 @@
 };
 
 /*
- * MediaTek MT7603E on PCIe. The radio node is still missing (the location
- * of its EEPROM data in the Factory partition is unknown) and no EN7580
- * board in this tree has enabled the PCIe controller yet, so the
- * controllers are left disabled for now.
+ * MediaTek MT7603E on PCIe. The radio node is still missing (its EEPROM
+ * cell in the Factory partition is described above) and no EN7580 board
+ * in this tree has enabled the PCIe controller yet, so the controllers
+ * are left disabled for now.
  */
