@@ -243,22 +243,43 @@
 };
 
 /*
- * Single 2.5GbE port on the HSGMII SERDES lane. Whether a discrete PHY
- * sits between the SERDES and the jack has not been determined yet, so
- * the port uses a fixed 2.5G link for now.
+ * Single 2.5GbE port on the XSI SERDES lane, in HSGMII 2.5G mode.
+ *
+ * The lane ends in a Realtek RTL8221B-VB-CG that sits on the MDIO bus of
+ * the embedded switch. That bus is created by the switch driver, so the
+ * switch node and the CPU port it reports to are enabled below. The stock
+ * firmware runs this port with XSI mode 4 (PHY_HSGMII_2P5G_CONFIG) and a
+ * 2500base-x SerDes on the PHY side with in-band negotiation disabled;
+ * the copper side negotiates.
  */
 &gdm3 {
 	status = "okay";
 
 	openwrt,netdev-name = "lan";
 	phy-mode = "2500base-x";
+	phy-handle = <&ext_phy>;
 	nvmem-cells = <&macaddr_factory_fe6e 0>;
 	nvmem-cell-names = "mac-address";
+};
 
-	fixed-link {
-		speed = <2500>;
-		full-duplex;
-		pause;
+/*
+ * None of the four ports of the embedded switch is wired on this board,
+ * so they stay disabled. The switch is enabled only because its MDIO
+ * master is the bus the external PHY is on, and the switch driver needs
+ * its CPU port to be present.
+ */
+&switch {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&mdio {
+	ext_phy: ethernet-phy@1 {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <1>;
 	};
 };
 

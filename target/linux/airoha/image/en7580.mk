@@ -22,6 +22,7 @@ define Device/zyxel_nr7102
   IMAGES := kernel.bin rootfs.bin
   IMAGE/kernel.bin := append-kernel
   IMAGE/rootfs.bin := append-rootfs
-  DEVICE_PACKAGES += kmod-usb3 kmod-usb-net-qmi-wwan kmod-usb-serial-option uqmi kmod-mt7603
+  DEVICE_PACKAGES += kmod-usb3 kmod-usb-net-qmi-wwan kmod-usb-serial-option uqmi \
+	kmod-mt7603 kmod-phy-realtek mdio-tools
 endef
 TARGET_DEVICES += zyxel_nr7102
