@@ -257,6 +257,21 @@
 	status = "okay";
 };
 
+/*
+ * Reset line of the LTE modem: high holds the modem in reset, low
+ * releases it. The stock firmware runs the modem with the line low, so
+ * it is driven low from the start here, and the hog keeps user space
+ * from exporting the line.
+ */
+&pinctrl {
+	lte-modem-reset-hog {
+		gpio-hog;
+		gpios = <2 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "lte-modem-reset";
+	};
+};
+
 &eth {
 	status = "okay";
 };
