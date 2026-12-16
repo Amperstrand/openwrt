@@ -284,13 +284,8 @@
 };
 
 /*
- * MediaTek MT7603E on PCIe. The radio node is still missing: the
- * location of its EEPROM data in the Factory partition is unknown.
+ * MediaTek MT7603E on PCIe. The radio node is still missing (the location
+ * of its EEPROM data in the Factory partition is unknown) and no EN7580
+ * board in this tree has enabled the PCIe controller yet, so the
+ * controllers are left disabled for now.
  */
-&pcie0 {
-	status = "okay";
-};
-
-&pcie1 {
-	status = "okay";
-};
