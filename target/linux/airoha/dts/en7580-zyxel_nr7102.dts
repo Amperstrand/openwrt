@@ -53,8 +53,8 @@
 	};
 
 	/*
-	 * Key and LED polarity is taken from the vendor configuration and
-	 * has not been verified with OpenWrt on this board yet.
+	 * Key polarity is taken from the vendor configuration and has not
+	 * been verified with OpenWrt on this board yet.
 	 */
 	keys {
 		compatible = "gpio-keys";
@@ -74,44 +74,48 @@
 		};
 	};
 
+	/*
+	 * The stock firmware lights these by driving the GPIO high, so the
+	 * LEDs are active-high.
+	 */
 	leds {
 		compatible = "gpio-leds";
 
 		led_power_green: led-power-green {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_POWER;
-			gpios = <&pinctrl 11 GPIO_ACTIVE_LOW>;
+			gpios = <&pinctrl 11 GPIO_ACTIVE_HIGH>;
 		};
 
 		led-power-amber {
 			color = <LED_COLOR_ID_AMBER>;
 			function = LED_FUNCTION_POWER;
-			gpios = <&pinctrl 16 GPIO_ACTIVE_LOW>;
+			gpios = <&pinctrl 16 GPIO_ACTIVE_HIGH>;
 		};
 
 		/* Doubles as the Wi-Fi activity LED in the stock firmware. */
 		led-power-red {
 			color = <LED_COLOR_ID_RED>;
 			function = LED_FUNCTION_POWER;
-			gpios = <&pinctrl 17 GPIO_ACTIVE_LOW>;
+			gpios = <&pinctrl 17 GPIO_ACTIVE_HIGH>;
 		};
 
 		led-lte-green {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_MOBILE;
-			gpios = <&pinctrl 18 GPIO_ACTIVE_LOW>;
+			gpios = <&pinctrl 18 GPIO_ACTIVE_HIGH>;
 		};
 
 		led-lte-amber {
 			color = <LED_COLOR_ID_AMBER>;
 			function = LED_FUNCTION_MOBILE;
-			gpios = <&pinctrl 19 GPIO_ACTIVE_LOW>;
+			gpios = <&pinctrl 19 GPIO_ACTIVE_HIGH>;
 		};
 
 		led-lte-red {
 			color = <LED_COLOR_ID_RED>;
 			function = LED_FUNCTION_MOBILE;
-			gpios = <&pinctrl 20 GPIO_ACTIVE_LOW>;
+			gpios = <&pinctrl 20 GPIO_ACTIVE_HIGH>;
 		};
 	};
 };
